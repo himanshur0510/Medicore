@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Profile Management</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">U</div>
+          <div class="user-meta">
+            <strong id="topbar-username">User</strong>
+            <span id="topbar-role">role</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <section class="card" style="max-width: 720px;">
+          <div class="card-header">
+            <h2 class="card-title">Account &amp; Role Information</h2>
+            <span id="profile-role-badge" class="badge badge-navy">—</span>
+          </div>
+
+          <div id="profile-alert" class="hidden"></div>
+
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="prof-full-name">Full Name *</label>
+                <input type="text" id="prof-full-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-username">Username</label>
+                <input type="text" id="prof-username" class="form-control" disabled />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prof-email">Email</label>
+              <input type="email" id="prof-email" class="form-control" disabled />
+            </div>
+
+            <!-- Patient Specific -->
+            <div id="prof-patient-fields" class="hidden">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-dob">Date of Birth</label>
+                  <input type="date" id="prof-dob" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-gender">Gender</label>
+                  <select id="prof-gender" class="form-control">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-blood">Blood Group</label>
+                  <select id="prof-blood" class="form-control">
+                    <option value="">Select</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-pat-phone">Phone</label>
+                  <input type="tel" id="prof-pat-phone" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-emergency">Emergency Contact</label>
+                <input type="text" id="prof-emergency" class="form-control" />
+              </div>
+            </div>
+
+            <!-- Doctor Specific -->
+            <div id="prof-doctor-fields" class="hidden">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-qual">Qualification</label>
+                  <input type="text" id="prof-qual" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-spec">Specialisation</label>
+                  <input type="text" id="prof-spec" class="form-control" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-cat">Doctor Category</label>
+                  <select id="prof-cat" class="form-control">
+                    <option value="MBBS / General Physician">MBBS / General Physician</option>
+                    <option value="Super-Speciality Doctor">Super-Speciality Doctor</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-doc-phone">Contact Phone</label>
+                  <input type="tel" id="prof-doc-phone" class="form-control" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="save-profile-btn" class="btn btn-primary">Save Changes</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { supabase } from '/js/supabase.js';
+    import { requireAuth, logoutUser } from '/js/auth.js';
+    import { initDashboardShell, setAlert, showToast } from '/js/ui.js';
+
+    async function init() {
+      const profile = await requireAuth(['patient', 'doctor', 'admin']);
+      if (!profile) return;
+      initDashboardShell(profile, 'profile', logoutUser);
+
+      document.getElementById('profile-role-badge').textContent = profile.role;
+      document.getElementById('prof-full-name').value = profile.full_name || '';
+      document.getElementById('prof-username').value = profile.username || '';
+      document.getElementById('prof-email').value = profile.email || '';
+
+      if (profile.role === 'patient') {
+        document.getElementById('prof-patient-fields').classList.remove('hidden');
+        const { data: pat } = await supabase.from('patients').select('*').eq('id', profile.id).single();
+        if (pat) {
+          document.getElementById('prof-dob').value = pat.date_of_birth || '';
+          document.getElementById('prof-gender').value = pat.gender || '';
+          document.getElementById('prof-blood').value = pat.blood_group || '';
+          document.getElementById('prof-pat-phone').value = pat.phone || '';
+          document.getElementById('prof-emergency').value = pat.emergency_contact || '';
+        }
+      } else if (profile.role === 'doctor') {
+        document.getElementById('prof-doctor-fields').classList.remove('hidden');
+        const { data: doc } = await supabase.from('doctors').select('*').eq('id', profile.id).single();
+        if (doc) {
+          document.getElementById('prof-qual').value = doc.qualification || '';
+          document.getElementById('prof-spec').value = doc.specialisation || '';
+          document.getElementById('prof-cat').value = doc.doctor_category || 'MBBS / General Physician';
+          document.getElementById('prof-doc-phone').value = doc.phone || '';
+        }
+      }
+
+      const form = document.getElementById('profile-form');
+      const alertEl = document.getElementById('profile-alert');
+      const saveBtn = document.getElementById('save-profile-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(alertEl, '');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          const full_name = document.getElementById('prof-full-name').value.trim();
+          const { error: pErr } = await supabase
+            .from('profiles')
+            .update({ full_name })
+            .eq('id', profile.id);
+          if (pErr) throw pErr;
+
+          if (profile.role === 'patient') {
+            const { error: patErr } = await supabase
+              .from('patients')
+              .update({
+                date_of_birth: document.getElementById('prof-dob').value || null,
+                gender: document.getElementById('prof-gender').value || null,
+                blood_group: document.getElementById('prof-blood').value || null,
+                phone: document.getElementById('prof-pat-phone').value.trim() || null,
+                emergency_contact: document.getElementById('prof-emergency').value.trim() || null,
+              })
+              .eq('id', profile.id);
+            if (patErr) throw patErr;
+          } else if (profile.role === 'doctor') {
+            const { error: docErr } = await supabase
+              .from('doctors')
+              .update({
+                qualification: document.getElementById('prof-qual').value.trim(),
+                specialisation: document.getElementById('prof-spec').value.trim(),
+                doctor_category: document.getElementById('prof-cat').value,
+                phone: document.getElementById('prof-doc-phone').value.trim() || null,
+              })
+              .eq('id', profile.id);
+            if (docErr) throw docErr;
+          }
+
+          showToast('Profile updated successfully', 'success');
+          document.getElementById('topbar-username').textContent = full_name;
+        } catch (err) {
+          setAlert(alertEl, err.message || 'Failed to update profile.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Changes';
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

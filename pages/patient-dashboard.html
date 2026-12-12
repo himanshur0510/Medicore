@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Patient Dashboard</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">P</div>
+          <div class="user-meta">
+            <strong id="topbar-username">Patient</strong>
+            <span id="topbar-role">patient</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Patient ID</span>
+            <span class="stat-value" id="stat-patient-id" style="font-size: 1.35rem;">—</span>
+            <span class="stat-sub">Unique Hospital Identifier</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Blood Group</span>
+            <span class="stat-value" id="stat-blood-group">—</span>
+            <span class="stat-sub">Emergency Profile</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Consultations</span>
+            <span class="stat-value" id="stat-consultations">0</span>
+            <span class="stat-sub">Recent Recorded Visits</span>
+          </div>
+        </section>
+
+        <section class="grid-2" style="margin-bottom: 24px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Personal &amp; Emergency Details</h2>
+              <a href="/pages/profile.html" class="btn btn-outline btn-sm">Edit Profile</a>
+            </div>
+            <div id="patient-info"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">My Hospital QR Code</h2>
+              <a href="/pages/qr-code.html" class="btn btn-outline btn-sm">Full View</a>
+            </div>
+            <div class="qr-box">
+              <canvas id="dashboard-qr-canvas"></canvas>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Contains only a secure lookup token. No medical data is embedded.
+              </p>
+              <button id="download-qr-btn" class="btn btn-primary btn-sm" type="button">Download QR PNG</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Consultations &amp; Doctor Suggestions</h2>
+            <a href="/pages/patient-records.html" class="btn btn-outline btn-sm">View All History</a>
+          </div>
+          <div id="recent-consultations"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/patient.js"></script>
+</body>
+</html>

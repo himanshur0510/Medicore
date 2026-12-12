@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Dashboard – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Doctor Dashboard</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">D</div>
+          <div class="user-meta">
+            <strong id="topbar-username">Doctor</strong>
+            <span id="topbar-role">doctor</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="verification-banner" class="hidden"></div>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Doctor ID</span>
+            <span class="stat-value" id="stat-doctor-id" style="font-size: 1.35rem;">—</span>
+            <span class="stat-sub" id="stat-specialisation">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Category</span>
+            <span class="stat-value" id="stat-category" style="font-size: 1.05rem;">—</span>
+            <span class="stat-sub">Clinical Tier</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Verification Status</span>
+            <div id="stat-verification" style="margin-top: 6px;">—</div>
+            <span class="stat-sub">Admin Approval</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Authorised Patients</span>
+            <span class="stat-value" id="stat-assigned-count">0</span>
+            <span class="stat-sub">Assigned to Your Care</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Assigned &amp; Authorised Patients</h2>
+            <div style="display: flex; gap: 10px;">
+              <a href="/pages/qr-code.html" class="btn btn-navy btn-sm">Scan Patient QR</a>
+              <a href="/pages/doctor-consultation.html" class="btn btn-primary btn-sm">New Consultation</a>
+            </div>
+          </div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="patient-search-input"
+              class="form-control"
+              placeholder="Search by Patient ID (e.g. P...) or name..."
+            />
+          </div>
+
+          <div id="doctor-patients-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/doctor.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Records – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Medical History &amp; Consultations</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">U</div>
+          <div class="user-meta">
+            <strong id="topbar-username">User</strong>
+            <span id="topbar-role">role</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="doctor-patient-picker" class="card hidden" style="margin-bottom: 24px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="records-patient-select">Select Authorised Patient</label>
+            <select id="records-patient-select" class="form-control"></select>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Chronological Consultation History</h2>
+          </div>
+          <div id="records-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { supabase } from '/js/supabase.js';
+    import { requireAuth, logoutUser, getVerifiedDoctorPatients } from '/js/auth.js';
+    import { initDashboardShell, escapeHtml, formatDate, renderLoading, renderEmpty, showToast } from '/js/ui.js';
+
+    async function loadConsultations(patientId, container) {
+      if (!patientId) {
+        renderEmpty(container, 'No patient selected', 'Select an authorised patient to view their consultation records.');
+        return;
+      }
+      renderLoading(container, 'Loading medical history...');
+      try {
+        const { data, error } = await supabase
+          .from('consultations')
+          .select('*, doctors(doctor_id, specialisation, doctor_category, profiles(full_name))')
+          .eq('patient_id', patientId)
+          .order('consultation_date', { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          renderEmpty(container, 'No consultation records found', 'Consultation notes will appear here chronologically.');
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Consulting Doctor</th>
+                  <th>Clinical Observations</th>
+                  <th>Doctor Suggestions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data
+                  .map(
+                    (c) => `
+                  <tr>
+                    <td>${formatDate(c.consultation_date, true)}</td>
+                    <td>
+                      <strong>${escapeHtml(c.doctors?.profiles?.full_name || 'Doctor')}</strong><br/>
+                      <small style="color: var(--text-muted);">${escapeHtml(c.doctors?.specialisation || '')} (${escapeHtml(c.doctors?.doctor_id || '')})</small>
+                    </td>
+                    <td>${escapeHtml(c.observations)}</td>
+                    <td>${escapeHtml(c.suggestions || '—')}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message || 'Failed to load records', 'error');
+      }
+    }
+
+    async function init() {
+      const profile = await requireAuth(['patient', 'doctor']);
+      if (!profile) return;
+      initDashboardShell(profile, 'records', logoutUser);
+
+      const container = document.getElementById('records-list');
+
+      if (profile.role === 'patient') {
+        await loadConsultations(profile.id, container);
+      } else {
+        const picker = document.getElementById('doctor-patient-picker');
+        const select = document.getElementById('records-patient-select');
+        picker.classList.remove('hidden');
+
+        const { verified, patients } = await getVerifiedDoctorPatients(profile.id);
+        if (!verified) {
+          picker.classList.add('hidden');
+          renderEmpty(container, 'Verification Required', 'Only verified doctors can access patient medical records.');
+          return;
+        }
+        select.innerHTML =
+          '<option value="">-- Select Authorised Patient --</option>' +
+          patients.map((p) => `<option value="${p.id}">${escapeHtml(p.patient_id)} – ${escapeHtml(p.profiles?.full_name)}</option>`).join('');
+
+        const preselected = new URLSearchParams(window.location.search).get('patient');
+        if (preselected && patients.some((p) => p.id === preselected)) {
+          select.value = preselected;
+          await loadConsultations(preselected, container);
+        } else {
+          await loadConsultations(null, container);
+        }
+
+        select.addEventListener('change', () => loadConsultations(select.value, container));
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

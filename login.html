@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <nav class="public-nav">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand-logo">Medi<span>Core</span></a>
+      <div class="nav-actions">
+        <a href="/register.html" class="btn btn-primary btn-sm">Create Account</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to your Patient, Doctor, or Admin portal</p>
+      </div>
+
+      <div id="login-alert" class="hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" required placeholder="you@hospital.com" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" required placeholder="Enter your password" />
+        </div>
+
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+          Sign In
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
+        Don't have an account? <a href="/register.html" style="color: #DC2626; font-weight: 600;">Register here</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { loginWithEmail, getCurrentProfile, getDashboardPath } from '/js/auth.js';
+    import { isSupabaseConfigured } from '/js/supabase.js';
+    import { setAlert } from '/js/ui.js';
+
+    const alertEl = document.getElementById('login-alert');
+    const form = document.getElementById('login-form');
+    const submitBtn = document.getElementById('login-submit');
+
+    if (!isSupabaseConfigured) {
+      setAlert(alertEl, 'Supabase is not configured yet. Copy js/config.example.js to js/config.js and add your Supabase URL and key.', 'warning');
+    } else {
+      getCurrentProfile().then((profile) => {
+        if (profile) {
+          window.location.href = getDashboardPath(profile.role);
+        }
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAlert(alertEl, '');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        setAlert(alertEl, 'Please enter both email and password.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const profile = await loginWithEmail(email, password);
+        window.location.href = getDashboardPath(profile.role);
+      } catch (err) {
+        setAlert(alertEl, err.message || 'Invalid credentials. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

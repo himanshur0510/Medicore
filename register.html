@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <nav class="public-nav">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand-logo">Medi<span>Core</span></a>
+      <div class="nav-actions">
+        <a href="/login.html" class="btn btn-outline btn-sm" style="color: #fff; border-color: rgba(255,255,255,0.25);">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="auth-wrapper">
+    <div class="auth-card wide">
+      <div class="auth-header">
+        <h1>Create MediCore Account</h1>
+        <p>Select your role to register as a Patient or Doctor</p>
+      </div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" data-role="patient">Patient Registration</button>
+        <button type="button" class="role-tab" data-role="doctor">Doctor Registration</button>
+      </div>
+
+      <div id="register-alert" class="hidden"></div>
+
+      <form id="register-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="full_name">Full Name *</label>
+            <input class="form-control" type="text" id="full_name" required placeholder="Dr. / Mr. / Ms. Full Name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="username">Username *</label>
+            <input class="form-control" type="text" id="username" required placeholder="unique_username" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input class="form-control" type="email" id="email" required placeholder="name@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password *</label>
+            <input class="form-control" type="password" id="password" required minlength="6" placeholder="Min. 6 characters" />
+          </div>
+        </div>
+
+        <!-- Patient Fields -->
+        <div id="patient-fields">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="date_of_birth">Date of Birth</label>
+              <input class="form-control" type="date" id="date_of_birth" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gender">Gender</label>
+              <select class="form-control" id="gender">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="blood_group">Blood Group</label>
+              <select class="form-control" id="blood_group">
+                <option value="">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="patient_phone">Phone Number</label>
+              <input class="form-control" type="tel" id="patient_phone" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="emergency_contact">Emergency Contact (Name &amp; Phone)</label>
+            <input class="form-control" type="text" id="emergency_contact" placeholder="e.g. Jane Doe (+91 98765 00000)" />
+          </div>
+        </div>
+
+        <!-- Doctor Fields -->
+        <div id="doctor-fields" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="qualification">Qualification *</label>
+              <input class="form-control" type="text" id="qualification" placeholder="e.g. MBBS, MD, DM" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="specialisation">Specialisation *</label>
+              <input class="form-control" type="text" id="specialisation" placeholder="e.g. Cardiology, General Medicine" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="doctor_category">Doctor Category *</label>
+              <select class="form-control" id="doctor_category">
+                <option value="MBBS / General Physician">MBBS / General Physician</option>
+                <option value="Super-Speciality Doctor">Super-Speciality Doctor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="medical_license">Medical Registration / License *</label>
+              <input class="form-control" type="text" id="medical_license" placeholder="e.g. MCI-2024-88192" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="doctor_phone">Contact Phone</label>
+            <input class="form-control" type="tel" id="doctor_phone" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+
+        <button type="submit" id="register-submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+          Create Account
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--text-muted);">
+        Note: Administrator accounts are provisioned securely by system administrators and cannot be registered publicly.
+      </p>
+      <p style="text-align: center; margin-top: 8px; font-size: 0.9rem; color: var(--text-muted);">
+        Already registered? <a href="/login.html" style="color: #DC2626; font-weight: 600;">Sign in</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { registerUser, getDashboardPath } from '/js/auth.js';
+    import { isSupabaseConfigured } from '/js/supabase.js';
+    import { setAlert } from '/js/ui.js';
+
+    let selectedRole = 'patient';
+    const tabs = document.querySelectorAll('.role-tab');
+    const patientFields = document.getElementById('patient-fields');
+    const doctorFields = document.getElementById('doctor-fields');
+    const alertEl = document.getElementById('register-alert');
+    const form = document.getElementById('register-form');
+    const submitBtn = document.getElementById('register-submit');
+
+    if (!isSupabaseConfigured) {
+      setAlert(alertEl, 'Supabase is not configured yet. Copy js/config.example.js to js/config.js and add your Supabase credentials.', 'warning');
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        selectedRole = tab.dataset.role;
+
+        if (selectedRole === 'patient') {
+          patientFields.classList.remove('hidden');
+          doctorFields.classList.add('hidden');
+        } else {
+          patientFields.classList.add('hidden');
+          doctorFields.classList.remove('hidden');
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAlert(alertEl, '');
+
+      const full_name = document.getElementById('full_name').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!full_name || !username || !email || password.length < 6) {
+        setAlert(alertEl, 'Please fill in all required fields (password min 6 characters).');
+        return;
+      }
+
+      const metadata = {
+        role: selectedRole,
+        full_name,
+        username,
+      };
+
+      if (selectedRole === 'patient') {
+        metadata.date_of_birth = document.getElementById('date_of_birth').value;
+        metadata.gender = document.getElementById('gender').value;
+        metadata.blood_group = document.getElementById('blood_group').value;
+        metadata.phone = document.getElementById('patient_phone').value.trim();
+        metadata.emergency_contact = document.getElementById('emergency_contact').value.trim();
+      } else {
+        const qualification = document.getElementById('qualification').value.trim();
+        const specialisation = document.getElementById('specialisation').value.trim();
+        const medical_license = document.getElementById('medical_license').value.trim();
+        if (!qualification || !specialisation || !medical_license) {
+          setAlert(alertEl, 'Doctors must provide Qualification, Specialisation, and Medical License.');
+          return;
+        }
+        metadata.qualification = qualification;
+        metadata.specialisation = specialisation;
+        metadata.doctor_category = document.getElementById('doctor_category').value;
+        metadata.medical_license = medical_license;
+        metadata.phone = document.getElementById('doctor_phone').value.trim();
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Account...';
+
+      try {
+        const data = await registerUser({ email, password, metadata });
+        if (data.session) {
+          window.location.href = getDashboardPath(selectedRole);
+        } else {
+          setAlert(
+            alertEl,
+            'Registration successful! Please check your email to confirm your account, then sign in.',
+            'success'
+          );
+          form.reset();
+        }
+      } catch (err) {
+        setAlert(alertEl, err.message || 'Registration failed.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

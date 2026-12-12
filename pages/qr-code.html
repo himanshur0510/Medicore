@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Patient QR Code</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">U</div>
+          <div class="user-meta">
+            <strong id="topbar-username">User</strong>
+            <span id="topbar-role">role</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- Patient View -->
+        <section id="patient-qr-section" class="card hidden" style="max-width: 560px; margin: 0 auto;">
+          <div class="card-header">
+            <h2 class="card-title">My Unique MediCore QR Pass</h2>
+            <span id="qr-patient-id" class="badge badge-cyan">—</span>
+          </div>
+          <div class="qr-box">
+            <canvas id="patient-qr-canvas"></canvas>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">
+              Present this QR code at the hospital desk or to your verified doctor. For your privacy, it contains only a non-sensitive lookup token:
+            </p>
+            <code id="qr-token-preview" style="font-size: 0.8rem; background: #E2E8F0; padding: 4px 10px; border-radius: 6px;">—</code>
+            <button id="download-patient-qr" class="btn btn-primary" type="button">Download QR Code (PNG)</button>
+          </div>
+        </section>
+
+        <!-- Doctor View -->
+        <section id="doctor-qr-section" class="hidden">
+          <div id="doctor-qr-alert" class="hidden"></div>
+
+          <div id="scanner-controls" class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Upload Patient QR Code</h2>
+              </div>
+
+              <div style="background: #F8FAFC; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 24px; text-align: center;">
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                  Upload a patient's downloaded QR image from your PC (PNG / JPG):
+                </p>
+                <label for="qr-file-input" class="btn btn-primary" style="cursor: pointer;">
+                  Upload QR Image from PC
+                </label>
+                <input type="file" id="qr-file-input" accept="image/*" class="hidden" />
+                <div id="qr-file-reader" class="hidden"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Manual Token Lookup</h2>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                If a camera is unavailable, enter or paste the patient's QR token below.
+              </p>
+              <form id="manual-qr-form">
+                <div class="form-group">
+                  <label class="form-label" for="manual-qr-token">Patient QR Token</label>
+                  <input type="text" id="manual-qr-token" class="form-control" required placeholder="MCQR-..." />
+                </div>
+                <button type="submit" class="btn btn-primary">Verify &amp; Retrieve Patient</button>
+              </form>
+              <div id="qr-scan-result" style="margin-top: 18px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/qr.js"></script>
+</body>
+</html>

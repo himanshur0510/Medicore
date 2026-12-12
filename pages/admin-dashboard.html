@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – MediCore</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu">&#9776;</button>
+          <h1 class="topbar-title">Administration Dashboard</h1>
+        </div>
+        <div class="user-pill">
+          <div id="topbar-avatar" class="user-avatar">A</div>
+          <div class="user-meta">
+            <strong id="topbar-username">Admin</strong>
+            <span id="topbar-role">admin</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Patients</span>
+            <span class="stat-value" id="stat-total-patients">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Doctors</span>
+            <span class="stat-value" id="stat-total-doctors">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Verified Doctors</span>
+            <span class="stat-value" id="stat-verified-doctors" style="color: var(--success);">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Verifications</span>
+            <span class="stat-value" id="stat-pending-doctors" style="color: var(--warning);">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Consultations</span>
+            <span class="stat-value" id="stat-total-consultations">0</span>
+          </div>
+        </section>
+
+        <!-- Doctor Management -->
+        <section class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <h2 class="card-title">Doctor Management &amp; Verification</h2>
+          </div>
+          <div class="search-bar">
+            <input type="text" id="doctor-search-input" class="form-control" placeholder="Search by Doctor ID (MC-DOC-...), name, or specialisation..." />
+          </div>
+          <div id="admin-doctors-list"></div>
+        </section>
+
+        <!-- Doctor-Patient Access Assignment -->
+        <section class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <h2 class="card-title">Authorise Doctor-Patient Access</h2>
+          </div>
+          <form id="assign-access-form" class="form-row" style="align-items: end; margin-bottom: 18px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="assign-doctor-select">Verified Doctor</label>
+              <select id="assign-doctor-select" class="form-control"></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="assign-patient-select">Patient</label>
+              <select id="assign-patient-select" class="form-control"></select>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">Grant Access</button>
+            </div>
+          </form>
+          <div id="admin-assignments-list"></div>
+        </section>
+
+        <!-- Patient Directory -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Patient Directory</h2>
+          </div>
+          <div class="search-bar">
+            <input type="text" id="patient-search-input" class="form-control" placeholder="Search by Patient ID (P...) or name..." />
+          </div>
+          <div id="admin-patients-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
